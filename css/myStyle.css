@@ -1,0 +1,195 @@
+
+        /* GENERAL PAGE STYLING */
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+
+
+        .list-item {
+            font-size: 18px;
+        }
+        /* HEADER */
+        header {
+            background-color: #002e5d;
+            color: white;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        header h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 18px;
+        }
+
+        /* NAVIGATION */
+        nav {
+            background-color: #001f3f;
+            padding: 15px;
+            text-align: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 15px;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        /* MAIN CONTENT */
+        .container {
+            max-width: 900px;
+            margin: auto;
+            padding: 3px 2px;
+        }
+
+        section {
+            background-color: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+        }
+
+        h2 {
+            color: #002e5d;
+        }
+
+        /* PERSONAL RECORDS TABLE */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 14px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #002e5d;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+
+        /* PHOTO PLACEHOLDER */
+        .photo-placeholder {
+            background-color: #e3e8ee;
+            padding: 35px 10px;
+            text-align: center;
+            border-radius: 8px;
+            color: #002e5d;
+        }
+
+        /* YOUTUBE VIDEO */
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            height: 0;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            left: 0;
+            top: 0;
+        }
+
+        /* FOOTER */
+        footer {
+            background-color: #002e5d;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* BACK TO TOP LINK */
+        .back-to-top {
+            display: inline-block;
+            margin-top: 20px;
+            color: white;
+        }
+
+
+        /* Center YouTube video */
+        .video-container {
+            width: 100%;
+            max-width: 850px;
+            aspect-ratio: 16 / 9;
+            margin: 20px auto;
+        }
+
+        .video-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+
+        /* TABLEAU DASHBOARD */
+
+        .tableau-section {
+            width: auto;
+            margin: 25px;
+            padding: 25px;
+            background-color: white;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        .tableau-section h2 {
+            text-align: center;
+        }
+
+        .tableau-container {
+            width: 100%;
+            max-width: 1230px;
+            margin: 20px auto;
+            box-sizing: border-box;
+        }
+
+        .tableauPlaceholder {
+            width: 100% !important;
+            max-width: 1200px;
+            height: clamp(550px, 65.5vw, 895px) !important;
+            margin: 0 auto !important;
+            box-sizing: border-box;
+        }
+
+        .tableauPlaceholder object,
+        .tableauPlaceholder iframe {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            max-width: 100%;
+            border: none;
+        }
+
+        /* TABLET AND MOBILE */
+        @media screen and (max-width: 768px) {
+            .tableau-section {
+                margin: 10px;
+                padding: 10px;
+            }
+
+            .tableauPlaceholder {
+                height: 650px !important;
+            }
+        }
+

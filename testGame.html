@@ -1,0 +1,837 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pole Vault Runway Challenge</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #101827;
+            color: #f8fafc;
+            font-family: "Courier New", monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 900px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: clamp(24px, 5vw, 38px);
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+            color: #facc15;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            color: #cbd5e1;
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .stat {
+            background: #1e293b;
+            border: 2px solid #475569;
+            padding: 10px 18px;
+            min-width: 125px;
+        }
+
+        .stat-label {
+            display: block;
+            color: #94a3b8;
+            font-size: 11px;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: bold;
+            color: #facc15;
+        }
+
+        .canvas-frame {
+            border: 4px solid #64748b;
+            background: #7dd3fc;
+            box-shadow: 0 10px 30px rgba(0,0,0,.35);
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            image-rendering: pixelated;
+        }
+
+        .meter-section {
+            margin: 20px auto;
+            max-width: 650px;
+            text-align: left;
+        }
+
+        .meter-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .meter {
+            position: relative;
+            height: 26px;
+            background: #334155;
+            border: 3px solid #94a3b8;
+            overflow: hidden;
+        }
+
+        #power-fill {
+            width: 0%;
+            height: 100%;
+            background: #22c55e;
+        }
+
+        #target-zone {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            background: rgba(255,255,255,.95);
+            border-left: 2px solid white;
+            border-right: 2px solid white;
+            opacity: .95;
+        }
+
+        .instructions {
+            color: #cbd5e1;
+            font-size: 13px;
+            line-height: 1.7;
+            margin: 18px auto;
+            max-width: 650px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        button {
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 14px;
+            letter-spacing: 1px;
+            padding: 15px 24px;
+            border: 3px solid #f8fafc;
+            cursor: pointer;
+            background: #facc15;
+            color: #172033;
+            box-shadow: 4px 4px 0 #64748b;
+            touch-action: none;
+        }
+
+        button:hover {
+            background: #fde047;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 #64748b;
+        }
+
+        #hold-button {
+            background: #22c55e;
+            color: #052e16;
+            min-width: 190px;
+        }
+
+        #hold-button:active {
+            background: #86efac;
+        }
+
+        .home-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #93c5fd;
+            text-decoration: none;
+            font-size: 12px;
+        }
+
+        .home-link:hover {
+            color: #facc15;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .stat {
+                min-width: 110px;
+                padding: 8px;
+            }
+
+            .stat-value {
+                font-size: 18px;
+            }
+
+            button {
+                padding: 13px 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="game-container">
+
+        <h1>Pole Vault Runway Challenge</h1>
+        <p class="subtitle">TIME YOUR PLANT. BUILD YOUR POWER. CLEAR THE BAR.</p>
+
+        <div class="stats">
+            <div class="stat">
+                <span class="stat-label">BAR HEIGHT</span>
+                <span class="stat-value" id="height-number">14' 0"</span>
+            </div>
+
+            <div class="stat">
+                <span class="stat-label">MISSES</span>
+                <span class="stat-value" id="miss-number">0 / 3</span>
+            </div>
+
+            <div class="stat">
+                <span class="stat-label">PERSONAL BEST</span>
+                <span class="stat-value" id="best-number">--</span>
+            </div>
+        </div>
+
+        <div class="canvas-frame">
+            <canvas id="vault-canvas" width="760" height="350"></canvas>
+        </div>
+
+        <div class="meter-section">
+            <div class="meter-labels">
+                <span>POWER METER</span>
+                <span id="power-number">0%</span>
+            </div>
+
+            <div class="meter">
+                <div id="power-fill"></div>
+                <div id="target-zone"></div>
+            </div>
+        </div>
+
+        <div class="instructions" id="message">
+            Your athlete accelerates automatically.<br>
+            Hold SPACE inside the plant zone.<br>
+            Release when the meter reaches the white target.<br>
+            Three consecutive misses end the game.
+        </div>
+
+        <div class="controls">
+            <button id="start-button">START RUN</button>
+            <button id="hold-button">HOLD TO PLANT</button>
+        </div>
+
+        <a href="index.html" class="home-link">← BACK TO MAIN WEBSITE</a>
+
+    </main>
+
+    <script>
+        const canvas = document.getElementById("vault-canvas");
+        const ctx = canvas.getContext("2d");
+
+        const message = document.getElementById("message");
+        const heightNumber = document.getElementById("height-number");
+        const missNumber = document.getElementById("miss-number");
+        const bestNumber = document.getElementById("best-number");
+        const powerFill = document.getElementById("power-fill");
+        const powerNumber = document.getElementById("power-number");
+        const targetZone = document.getElementById("target-zone");
+        const startButton = document.getElementById("start-button");
+        const holdButton = document.getElementById("hold-button");
+
+        let state = "ready";
+        let level = 0;
+        let misses = 0;
+
+        // Highest clearance is retained when restarting.
+        let highestClearance = 0;
+
+        let runnerX = 65;
+        let speed = 0;
+        let power = 0;
+        let charging = false;
+        let vaultFrame = 0;
+        let vaultProgress = 0;
+        let lastTime = 0;
+        let animationId = null;
+        let restartTimer = null;
+
+        const groundY = 285;
+        const plantX = 490;
+
+        // Difficulty settings
+
+        function zoneWidth() {
+            return Math.max(12, 100 * Math.pow(0.78, level));
+        }
+
+        function targetPower() {
+            return Math.min(65 + level * 3.5, 93);
+        }
+
+        function targetTolerance() {
+            return Math.max(10 * Math.pow(0.82, level), 1.5);
+        }
+
+        // Power meter starts slower and increases gradually.
+        function chargeSpeed() {
+            return 2.4 + level * 0.25;
+        }
+
+        function barHeightInches() {
+            return 168 + level * 6;
+        }
+
+        function barY() {
+            return Math.max(65, 150 - level * 7);
+        }
+
+        function formatHeight(inches) {
+            if (inches <= 0) return "--";
+
+            const feet = Math.floor(inches / 12);
+            const remaining = inches % 12;
+
+            return feet + "' " + remaining + '"';
+        }
+
+        function updateDisplay() {
+            heightNumber.textContent = formatHeight(barHeightInches());
+            missNumber.textContent = misses + " / 3";
+
+            bestNumber.textContent = formatHeight(highestClearance);
+
+            powerFill.style.width = power + "%";
+            powerNumber.textContent = Math.round(power) + "%";
+
+            const target = targetPower();
+            const tolerance = targetTolerance();
+
+            targetZone.style.left = (target - tolerance) + "%";
+            targetZone.style.width = (tolerance * 2) + "%";
+        }
+
+        function resetRun() {
+            clearTimeout(restartTimer);
+
+            state = "running";
+            runnerX = 65;
+            speed = 0;
+            power = 0;
+            charging = false;
+            vaultFrame = 0;
+            vaultProgress = 0;
+
+            message.innerHTML =
+                "Watch the plant zone! Hold SPACE when your athlete reaches it.";
+
+            startButton.textContent = "RESTART RUN";
+            updateDisplay();
+        }
+
+        function startGame() {
+            cancelAnimationFrame(animationId);
+            clearTimeout(restartTimer);
+
+            level = 0;
+            misses = 0;
+            power = 0;
+
+            // Personal best is intentionally NOT reset.
+            resetRun();
+
+            lastTime = performance.now();
+            animationId = requestAnimationFrame(gameLoop);
+        }
+
+        function plantZone() {
+            const width = zoneWidth();
+
+            return {
+                left: plantX - width / 2,
+                right: plantX + width / 2
+            };
+        }
+
+        function recordMiss(reason) {
+            if (state === "gameover") return;
+
+            charging = false;
+            misses++;
+
+            power = 0;
+            updateDisplay();
+
+            if (misses >= 3) {
+                state = "gameover";
+
+                message.innerHTML =
+                    "GAME OVER! THREE CONSECUTIVE MISSES.<br>" +
+                    "PERSONAL BEST: " + formatHeight(highestClearance);
+
+                startButton.textContent = "PLAY AGAIN";
+                drawScene();
+                return;
+            }
+
+            state = "failure";
+
+            message.innerHTML =
+                reason + "<br>Misses: " + misses + " / 3. Try again!";
+
+            restartTimer = setTimeout(() => {
+                if (state === "failure") {
+                    resetRun();
+                }
+            }, 1500);
+        }
+
+        function beginCharge() {
+            if (state !== "running" || charging) return;
+
+            const zone = plantZone();
+
+            if (runnerX >= zone.left && runnerX <= zone.right) {
+                charging = true;
+                power = 0;
+
+                message.textContent =
+                    "POWER BUILDING! Release at the white target!";
+            } else {
+                recordMiss("BAD PLANT! You pressed outside the plant zone.");
+            }
+        }
+
+        function releaseCharge() {
+            if (!charging || state !== "running") return;
+
+            charging = false;
+
+            const difference = Math.abs(power - targetPower());
+
+            if (difference <= targetTolerance()) {
+                state = "vaulting";
+                vaultFrame = 0;
+                vaultProgress = 0;
+
+                message.textContent =
+                    "PERFECT PLANT! INVERT AND EXTEND!";
+            } else {
+                recordMiss(
+                    power < targetPower()
+                    ? "NOT ENOUGH POWER!"
+                    : "TOO MUCH POWER!"
+                );
+            }
+        }
+
+        const vaultKeyframes = [
+            [0.00, 10, 225, 0.0, 0.0],
+            [0.12, 25, 190, 0.7, -0.4],
+            [0.25, 45, 145, 1.7, -0.8],
+            [0.40, 70, 105, 2.8, -0.5],
+            [0.52, 105, 75, 3.1, -0.1],
+            [0.65, 145, 55, 4.0, -0.5],
+            [0.78, 190, 48, 4.8, -0.9],
+            [0.90, 240, 65, 5.5, -0.3],
+            [1.00, 285, 115, 6.1, 0.1]
+        ];
+
+        function interpolatePose(progress) {
+            for (let i = 0; i < vaultKeyframes.length - 1; i++) {
+                const a = vaultKeyframes[i];
+                const b = vaultKeyframes[i + 1];
+
+                if (progress >= a[0] && progress <= b[0]) {
+                    const t = (progress - a[0]) / (b[0] - a[0]);
+
+                    return {
+                        x: a[1] + (b[1] - a[1]) * t,
+                        y: a[2] + (b[2] - a[2]) * t,
+                        angle: a[3] + (b[3] - a[3]) * t,
+                        fold: a[4] + (b[4] - a[4]) * t
+                    };
+                }
+            }
+
+            const last = vaultKeyframes[vaultKeyframes.length - 1];
+
+            return {
+                x: last[1],
+                y: last[2],
+                angle: last[3],
+                fold: last[4]
+            };
+        }
+
+        function drawBackground() {
+            ctx.fillStyle = "#7dd3fc";
+            ctx.fillRect(0, 0, 760, 350);
+
+            ctx.fillStyle = "#bae6fd";
+            ctx.fillRect(0, 0, 760, 180);
+
+            // Clouds
+            ctx.fillStyle = "#f0f9ff";
+            ctx.fillRect(80, 45, 65, 15);
+            ctx.fillRect(95, 32, 35, 15);
+            ctx.fillRect(350, 65, 75, 15);
+            ctx.fillRect(370, 52, 35, 15);
+
+            // Stadium
+            ctx.fillStyle = "#475569";
+            ctx.fillRect(0, 185, 760, 35);
+
+            for (let i = 0; i < 760; i += 25) {
+                ctx.fillStyle = i % 50 === 0 ? "#64748b" : "#334155";
+                ctx.fillRect(i, 190, 12, 20);
+            }
+
+            // Track
+            ctx.fillStyle = "#dc6b45";
+            ctx.fillRect(0, 220, 760, 65);
+
+            ctx.fillStyle = "#f8fafc";
+            ctx.fillRect(0, 245, 760, 3);
+            ctx.fillRect(0, 265, 760, 3);
+
+            // Grass
+            ctx.fillStyle = "#65a30d";
+            ctx.fillRect(0, groundY, 760, 65);
+
+            ctx.fillStyle = "#4d7c0f";
+            ctx.fillRect(0, groundY + 5, 760, 60);
+
+            // Landing pit
+            ctx.fillStyle = "#facc15";
+            ctx.fillRect(580, 255, 145, 30);
+
+            ctx.fillStyle = "#fef3c7";
+            ctx.fillRect(590, 250, 125, 12);
+
+            // Standards
+            ctx.fillStyle = "#475569";
+            ctx.fillRect(635, barY() - 35, 5, 75);
+            ctx.fillRect(720, barY() - 35, 5, 75);
+
+            // Crossbar
+            ctx.fillStyle = "#f8fafc";
+            ctx.fillRect(635, barY(), 90, 5);
+
+            // Plant zone
+            if (state === "running") {
+                const zone = plantZone();
+
+                ctx.fillStyle = "rgba(250, 204, 21, 0.25)";
+                ctx.fillRect(
+                    zone.left,
+                    220,
+                    zone.right - zone.left,
+                    65
+                );
+
+                ctx.strokeStyle = "#facc15";
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 4]);
+
+                ctx.strokeRect(
+                    zone.left,
+                    220,
+                    zone.right - zone.left,
+                    65
+                );
+
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = "#172033";
+                ctx.font = "bold 11px Courier New";
+                ctx.fillText("PLANT ZONE", zone.left - 20, 210);
+            }
+        }
+
+        function drawAthlete(x, y, angle = 0, fold = 0, airborne = false) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+
+            // Torso
+            ctx.fillStyle = "#1d4ed8";
+            ctx.fillRect(-7, -25, 14, 32);
+
+            // Head
+            ctx.fillStyle = "#f5c28b";
+            ctx.fillRect(-6, -40, 13, 13);
+
+            // Hair
+            ctx.fillStyle = "#422006";
+            ctx.fillRect(-6, -42, 13, 4);
+
+            // Arms
+            ctx.strokeStyle = "#f5c28b";
+            ctx.lineWidth = 5;
+            ctx.lineCap = "square";
+
+            ctx.beginPath();
+
+            if (airborne) {
+                ctx.moveTo(-5, -18);
+                ctx.lineTo(-13, -35);
+                ctx.lineTo(-8, -52);
+
+                ctx.moveTo(5, -18);
+                ctx.lineTo(13, -35);
+                ctx.lineTo(8, -52);
+            } else {
+                ctx.moveTo(-5, -18);
+                ctx.lineTo(-15, -32);
+                ctx.lineTo(-19, -45);
+
+                ctx.moveTo(5, -18);
+                ctx.lineTo(15, -32);
+                ctx.lineTo(19, -45);
+            }
+
+            ctx.stroke();
+
+            // Legs
+            ctx.strokeStyle = "#172033";
+            ctx.lineWidth = 7;
+
+            ctx.beginPath();
+
+            ctx.moveTo(-4, 5);
+            ctx.lineTo(-7 + fold * 5, 20);
+            ctx.lineTo(-10 + fold * 10, 35);
+
+            ctx.moveTo(4, 5);
+            ctx.lineTo(7 - fold * 5, 20);
+            ctx.lineTo(10 - fold * 10, 35);
+
+            ctx.stroke();
+
+            // Shoes
+            ctx.fillStyle = "#facc15";
+            ctx.fillRect(-14 + fold * 10, 32, 11, 5);
+            ctx.fillRect(4 - fold * 10, 32, 11, 5);
+
+            ctx.restore();
+        }
+
+        function drawPole(progress = 0) {
+            ctx.save();
+
+            ctx.strokeStyle = "#fef3c7";
+            ctx.lineWidth = 6;
+            ctx.lineCap = "round";
+
+            const bend = Math.sin(progress * Math.PI) * 85;
+
+            ctx.beginPath();
+            ctx.moveTo(plantX, groundY + 5);
+
+            ctx.quadraticCurveTo(
+                plantX + 65 + bend,
+                groundY - 105,
+                plantX + 100 + bend,
+                groundY - 230
+            );
+
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawScene() {
+            drawBackground();
+
+            if (state === "vaulting") {
+                const pose = interpolatePose(vaultProgress);
+
+                drawPole(vaultProgress);
+
+                drawAthlete(
+                    plantX + pose.x,
+                    pose.y,
+                    pose.angle,
+                    pose.fold,
+                    true
+                );
+            } else if (state === "success") {
+                drawAthlete(690, groundY - 40, 0, 0, false);
+            } else if (state === "gameover") {
+                drawAthlete(380, groundY - 40, 0, 0, false);
+
+                ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+                ctx.fillRect(0, 0, 760, 350);
+
+                ctx.fillStyle = "#facc15";
+                ctx.font = "bold 42px Courier New";
+                ctx.textAlign = "center";
+                ctx.fillText("GAME OVER", 380, 140);
+
+                ctx.fillStyle = "#f8fafc";
+                ctx.font = "bold 19px Courier New";
+                ctx.fillText(
+                    "BEST CLEARANCE: " + formatHeight(highestClearance),
+                    380,
+                    190
+                );
+
+                ctx.font = "14px Courier New";
+                ctx.fillText("PRESS PLAY AGAIN TO RESTART", 380, 230);
+
+                ctx.textAlign = "left";
+            } else {
+                drawAthlete(runnerX, groundY - 40, 0, 0, false);
+            }
+
+            if (state === "ready") {
+                ctx.fillStyle = "#172033";
+                ctx.font = "bold 20px Courier New";
+                ctx.fillText("READY?", 320, 125);
+            }
+        }
+
+        function finishVault() {
+            // Save the height that was just cleared.
+            const clearedHeight = barHeightInches();
+
+            highestClearance = Math.max(
+                highestClearance,
+                clearedHeight
+            );
+
+            // Move to the next height.
+            level++;
+
+            // A successful vault resets consecutive misses.
+            misses = 0;
+
+            state = "success";
+
+            message.textContent =
+                "CLEAR! YOU CLEARED " + formatHeight(clearedHeight) +
+                "! THE BAR GOES UP 6 INCHES.";
+
+            updateDisplay();
+
+            restartTimer = setTimeout(() => {
+                if (state === "success") {
+                    resetRun();
+                }
+            }, 1800);
+        }
+
+        function gameLoop(timestamp) {
+            const delta = Math.min((timestamp - lastTime) / 16.67, 2);
+            lastTime = timestamp;
+
+            if (state === "running") {
+                speed = Math.min(speed + 0.035 * delta, 3.4);
+
+                if (!charging) {
+                    runnerX += speed * delta;
+                } else {
+                    power = Math.min(
+                        power + chargeSpeed() * delta,
+                        100
+                    );
+                }
+
+                if (runnerX > 760) {
+                    recordMiss("YOU MISSED THE PLANT!");
+                }
+
+                updateDisplay();
+            }
+
+            if (state === "vaulting") {
+                vaultFrame += delta;
+                vaultProgress = Math.min(vaultFrame / 115, 1);
+
+                if (vaultProgress >= 1) {
+                    finishVault();
+                }
+            }
+
+            drawScene();
+
+            animationId = requestAnimationFrame(gameLoop);
+        }
+
+        startButton.addEventListener("click", startGame);
+
+        document.addEventListener("keydown", event => {
+            if (event.code === "Space") {
+                event.preventDefault();
+
+                if (!event.repeat) {
+                    beginCharge();
+                }
+            }
+        });
+
+        document.addEventListener("keyup", event => {
+            if (event.code === "Space") {
+                event.preventDefault();
+                releaseCharge();
+            }
+        });
+
+        holdButton.addEventListener("pointerdown", event => {
+            event.preventDefault();
+
+            holdButton.setPointerCapture(event.pointerId);
+            beginCharge();
+        });
+
+        holdButton.addEventListener("pointerup", event => {
+            event.preventDefault();
+            releaseCharge();
+        });
+
+        holdButton.addEventListener("pointercancel", releaseCharge);
+
+        updateDisplay();
+        drawScene();
+
+    </script>
+
+</body>
+</html>
